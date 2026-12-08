@@ -1,2 +1,12 @@
 node_modules/
 dist/
+
+# CodeValid — auto-added
+build/
+coverage/
+.next/
+out/
+.turbo/
+__pycache__/
+.pytest_cache/
+.venv/
