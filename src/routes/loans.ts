@@ -1,6 +1,6 @@
 import { Response, Router } from "express";
-import { AuthedRequest, requireAuth } from "../auth";
-import { borrow, giveBack, LendingError, loansOf } from "../services/lending";
+import { AuthedRequest, requireAdmin, requireAuth } from "../auth";
+import { borrow, giveBack, LendingError, loansOf, overdueLoans } from "../services/lending";
 
 export const loansRouter = Router();
 
@@ -11,6 +11,10 @@ function fail(res: Response, err: unknown) {
 
 loansRouter.get("/", requireAuth, (req: AuthedRequest, res) => {
   res.json(loansOf(req.user!));
+});
+
+loansRouter.get("/overdue", requireAuth, requireAdmin, (_req, res) => {
+  res.json(overdueLoans());
 });
 
 loansRouter.post("/", requireAuth, (req: AuthedRequest, res) => {
