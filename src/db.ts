@@ -3,7 +3,7 @@ import { createHash } from "crypto";
 export type Role = "admin" | "member";
 export interface User { id: number; email: string; passwordHash: string; role: Role; name: string }
 export interface Book { id: number; title: string; author: string; copies: number }
-export interface Loan { id: number; userId: number; bookId: number; borrowedAt: string; returnedAt: string | null }
+export interface Loan { id: number; userId: number; bookId: number; borrowedAt: string; dueAt: string; returnedAt: string | null }
 
 export function hashPassword(password: string): string {
   return createHash("sha256").update(password).digest("hex");
