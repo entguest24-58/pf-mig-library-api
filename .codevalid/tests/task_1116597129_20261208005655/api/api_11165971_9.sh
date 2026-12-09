@@ -4,6 +4,16 @@ source "${CODEVALID_ROOT:-.}/.codevalid/lib/cv.sh"
 
 BASE_URL="${BASE_URL:-http://app:6713}"
 
+cleanup_member_loans() {
+  local token="$1"
+  cv_http GET /loans 200 -H "Authorization: Bearer $token"
+  local open_loans
+  open_loans=$(echo "$CV_HTTP_BODY" | jq -r '.[] | select(.returnedAt == null) | .id')
+  for lid in $open_loans; do
+    cv_http POST "/loans/$lid/return" "{}" 200 -H "Authorization: Bearer $token"
+  done
+}
+
 # Given
 cv_step Given "Admin creates a book with 1 copy, member borrows it and returns it once" $LINENO
 cv_http POST /auth/login '{"email":"admin@library.test","password":"admin-pass"}' 200
@@ -15,6 +25,8 @@ BOOK_ID=$(echo "$CV_HTTP_BODY" | jq -r '.id')
 
 cv_http POST /auth/login '{"email":"mia@library.test","password":"mia-pass"}' 200
 MEMBER_TOKEN=$(echo "$CV_HTTP_BODY" | jq -r '.token')
+
+cleanup_member_loans "$MEMBER_TOKEN"
 
 cv_http POST /loans "{\"bookId\": $BOOK_ID}" 201 -H "Authorization: Bearer $MEMBER_TOKEN"
 LOAN_ID=$(echo "$CV_HTTP_BODY" | jq -r '.id')
